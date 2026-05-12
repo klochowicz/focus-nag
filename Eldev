@@ -1,0 +1,13 @@
+;; -*- mode: emacs-lisp; lexical-binding: t -*-
+
+(eldev-use-package-archive 'gnu-elpa)
+(eldev-use-package-archive 'melpa)
+
+;; `org' is a hard dep declared in Package-Requires; `org-clock' is loaded
+;; from the test file via `focus-nag.el' itself.  Bring in stable org.
+(eldev-add-extra-dependencies 'test 'org)
+
+;; `package-lint' is what MELPA reviewers run; pulling it in here means
+;; `eldev lint' (and CI) catches header / version-claim mistakes early.
+(eldev-add-extra-dependencies 'lint 'package-lint)
+(setf eldev-lint-default '(doc package))

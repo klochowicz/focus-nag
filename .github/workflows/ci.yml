@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        emacs_version: ['27.2', '28.2', '29.4', 'snapshot']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: purcell/setup-emacs@master
+        with:
+          version: ${{ matrix.emacs_version }}
+      - uses: emacs-eldev/setup-eldev@v1
+      - name: Byte-compile (warnings as errors)
+        run: eldev -p -dtT compile --warnings-as-errors
+      - name: Lint (checkdoc + package-lint)
+        run: eldev -p -dtT lint
+      - name: Run ERT tests
+        run: eldev -p -dtT test
